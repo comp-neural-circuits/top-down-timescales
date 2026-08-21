@@ -1,0 +1,10 @@
+# Python 3.11 -- the "allen" environment (Python plotting notebooks + Fig6 extraction scripts).
+# Exact versions were not pinned when the notebooks were executed.
+numpy
+pandas
+scipy
+matplotlib
+seaborn
+h5py
+xarray
+allensdk

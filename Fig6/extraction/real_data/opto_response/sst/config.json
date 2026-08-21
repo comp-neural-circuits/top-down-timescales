@@ -1,0 +1,24 @@
+{
+    "paths": {
+        "manifest": "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/manifest.json",
+        "cre_units_dir": "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/optodrive_results_factor3/real_data/results"
+    },
+
+    "session_selection": {
+        "genotype_prefix": "Sst",
+        "required_structures": ["VISp"]
+    },
+
+    "shared": {
+        "area": "VISp",
+        "amp_cutoff": 0.01,
+        "t2p_exc_ms": 0.35
+    },
+
+    // Restrict to the ~1s-duration opto conditions (raised_cosine, fast_pulses).
+    // The 5/10ms single-pulse trials are too brief for a rate estimate.
+    "opto": {
+        "trial_duration_min": 0.5,
+        "trial_duration_max": 1.5
+    }
+}
