@@ -1,0 +1,50 @@
+{
+    "paths": {
+        "manifest":       "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/manifest.json",
+        "results_dir":    "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/optodrive_results/real_data/results_control",
+
+        "_cluster_manifest":           "/home/ge74coy/mnt/nasgroup/labmembers/fabioveneto/allen_np_cache/manifest.json",
+        "_cluster_results_dir_nasgroup": "/home/ge74coy/mnt/nasgroup/labmembers/fabioveneto/allen_np_cache/optodrive_results/real_data/results_control"
+    },
+
+    "session_selection": {
+        "genotype_prefix":     "Pvalb",
+        "required_structures": ["VISp"]
+    },
+
+    "optotagging": {
+        "factor_evoked":        2,
+        "time_resolution":      0.0005,
+        "bin_edges_start":     -0.01,
+        "bin_edges_stop":       0.025,
+        "baseline_start":      -0.01,
+        "baseline_stop":       -0.002,
+        "evoked_start":         0.001,
+        "evoked_stop":          0.009,
+        "trial_duration_min":   0.009,
+        "trial_duration_max":   0.02,
+        "structure_prefix":     "VIS"
+    },
+
+    "shared": {
+        "spont_bin_s":            0.03,
+        "threshold_k":            0.5,
+        "sigma_s":                0,
+        "min_spont_dur_s":        600.0,
+        "min_bout_dur_s":         0.1,
+        "min_active_dur_s":       0.5,
+        "min_baseline_dur_s":     0.5,
+        "use_longest_spont_block": true,
+        "min_longest_block_s":    400.0,
+        "t2p_exc_ms":             0.35
+    },
+
+    "phase2": {
+        "window_s":    120.0,
+        "step_s":      2.0,
+        "maxlag_s":    1.0,
+        "min_rate_hz": 1.0,
+        "amp_cutoff":  0.01,
+        "area":        "VISp"
+    }
+}

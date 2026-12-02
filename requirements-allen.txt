@@ -1,4 +1,4 @@
-# Python 3.11 -- the "allen" environment (Python plotting notebooks + Fig6 extraction scripts).
+# Python 3.11 -- the "allen" environment (Python plotting notebooks + fig1_6 extraction scripts).
 # Exact versions were not pinned when the notebooks were executed.
 numpy
 pandas

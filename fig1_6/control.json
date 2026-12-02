@@ -1,0 +1,180 @@
+{
+  "_readme": "All tunable parameters for opto_e_response_analysis_final.ipynb (real Allen data) and model_frac_up_control.ipynb (fig5/fig3_4 simulations). Both notebooks load this file at the top and read every constant from it -- no parameter is hardcoded in a cell. Paths point to the shared NAS cache (external data, produced by upstream extraction pipelines run on the cluster); they are the only dependency this folder has outside of itself.",
+
+  "significance": {
+    "p_sig": 0.05,
+    "use_all_e_units": true,
+    "_p_sig": "p-value threshold for the paired Wilcoxon test that labels an E unit sig_up/sig_down/not_sig from opto before/during rates.",
+    "_use_all_e_units": "model_frac_up_control.ipynb only: if true, frac_up counts every E unit by sign of delta_hz (matches opto_e_response_analysis_final.ipynb's primary 'all units' definition, not just significant ones); if false, only Mann-Whitney-significant units (p<p_sig) count, not_sig excluded from frac_up's denominator."
+  },
+
+  "optotagging": {
+    "factor_evoked": 3,
+    "_factor_evoked": "must match extraction/real_data/config.json's optotagging.factor_evoked -- selects which cre_units_factor{F}_sess_*.pkl files this notebook reads (opto_df/pv_df loading via the cre_units_dir the upstream scripts used, and the layer-matched analysis's own direct re-read of the same files)."
+  },
+
+  "layer_analysis": {
+    "valid_layers": [1, 2, 4, 5, 6],
+    "layers_plot": [2, 4, 5, 6],
+    "_valid_layers": "cortical layers considered when restricting E units to the same layer as tagged SST/PV units.",
+    "_layers_plot": "subset of valid_layers actually shown in the layer-breakdown bar chart (layer 1 excluded, negligible unit count)."
+  },
+
+  "timescale_fit": {
+    "r2_min": 0.5,
+    "sst_high_pctile": 90,
+    "sst_low_pctile": 10,
+    "min_windows_standard": 60,
+    "min_windows_relaxed": 5,
+    "_r2_min": "minimum exponential-decay fit R^2 for a per-window intrinsic-timescale estimate to be kept.",
+    "_sst_high_pctile / _sst_low_pctile": "percentile split defining 'high' vs 'low' SST-population-rate (or pupil) windows within a session.",
+    "_min_windows_standard": "minimum windows required on each side of the split for the standard (unrelaxed) threshold -- MIN_WINDOWS_CAT in the notebooks.",
+    "_min_windows_relaxed": "relaxed minimum (used to rescue fragmented-recording sessions) -- MIN_WINDOWS_RELAXED in the notebooks."
+  },
+
+  "locomotion": {
+    "speed_thr_quiet_cms": 2.0,
+    "locomotion_flag_thr": 0.98,
+    "_speed_thr_quiet_cms": "fixed running-speed threshold (cm/s): above = moving, at or below = quiescent.",
+    "_locomotion_flag_thr / _locomotion_flag_thr_99 / _locomotion_flag_thr_exact_100": "three successive tightenings of the 'constantly locomoting' exclusion criterion (fraction of session-windows spent moving); the exact-100% version is the one used in the final directional-plot-with-error-bars section."
+  },
+
+  "mouse_exclusion": {
+    "min_units_per_mouse": 6,
+    "_min_units_per_mouse": "minimum E units (any significance) required for a mouse to be kept when the delta_hz boxplot's exclude_thin_mice flag is on."
+  },
+
+  "bootstrap": {
+    "n_boot": 2000,
+    "ci_percent": 95,
+    "_n_boot": "resamples for the bootstrap confidence interval on each mouse/session's delta_pop_tau (or Delta_Tau).",
+    "_ci_percent": "confidence interval width."
+  },
+
+  "model": {
+    "pdi_values_mixed_pct": [25, 50, 75],
+    "xx_values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "rs_on": 0.35,
+    "rs_weak": 0.18,
+    "rv_on": 0.35,
+    "bin_size_tau_ms": 30,
+    "max_time_lag_ms": 1000,
+    "initial_skip_lags": 1,
+    "amp_min": 0.05,
+    "min_rate_hz_gate": 0.01,
+    "paired_only": true,
+    "xxx_repeats": 10,
+    "rs_frac_up_endpoints": "018",
+    "_pdi_values_mixed_pct": "percentage_dis_inh values covered by the fig5 mixed-network sweep (0=InhNet, 1=DisNet are the fig3_4 pure endpoints, not part of this list).",
+    "_xx_values": "repeat/trial index -- 10 independent trained-network + noise realizations per configuration.",
+    "_rs_on / _rs_weak": "SST external-drive strengths used as the primary (0.35) and dose-response-robustness (0.18) causal manipulation, matching frac_up's own methodology.",
+    "_rv_on": "VIP external-drive strength for the cross-modality Delta_Tau check (VIP suppresses SST indirectly).",
+    "_bin_size_tau_ms / _initial_skip_lags": "autocorrelation bin width and number of leading lags skipped before the exponential-decay fit (lag 0 is trivially 1 after z-scoring).",
+    "_max_time_lag_ms": "max lag covered by the whole-run autocorrelation that extraction/model/extract_model_autocorrelations_fig{5,2}.jl compute and save into autocorrelations_*.h5 (max_time_lag_ms / bin_size_tau_ms + 1 = 34 lags per neuron per condition).",
+    "_amp_min": "minimum ACF amplitude (lag1 - tail baseline) for a fit to be kept -- drops flat-noise autocorrelations.",
+    "_min_rate_hz_gate": "minimum per-neuron mean firing rate (Hz) in a condition for its tau fit to be kept.",
+    "_paired_only": "if true, only E neurons that pass QC in BOTH the OFF and ON condition are kept, so per-session Delta_Tau compares the same neurons.",
+    "_rs_frac_up_endpoints": "\"035\" or \"018\" -- which SST-drive strength's frac_up labeling to use for the InhNet/DisNet endpoints (pdi=0/1) in the cross-modality (rv_combo) plot. Mixed configs (pdi=0.25/0.5/0.75) always use rs=0.35 (session_df) regardless of this flag -- there's no session_df_18-equivalent choice needed for them, this flag only tests whether the InhNet/DisNet endpoints' up-dominance labeling changes at the weaker SST drive.",
+    "_xxx_repeats": "number of xx repeats the extraction scripts loop over per config -- same value as xx_values above, duplicated here since the .jl extraction scripts read it as a plain constant, not from this file (Julia side has no JSON parsing wired in)."
+  },
+
+  "example_units": {
+    "_readme": "one session; the down and not_sig example E units are fixed, the positive (sig_up) example is chosen at run time among the session's sig_up E units stored in paths.example_raster_pkl (extraction/real_data/fetch_example_units_raster.py) after excluding short-latency responders to the 10 ms optotagging pulses, see up_selection. Before/during rates and p-values are recomputed from opto_df at run time, not hardcoded.",
+    "session_id": 839068429,
+    "down_unit_id": 951173212,
+    "not_sig_unit_id": 951173208,
+    "up_selection": {
+      "pulse_ratio_max": 1.5,
+      "early_spike_frac_max": 0.2,
+      "_readme": "a sig_up candidate is a short-latency (light-driven) responder, and is excluded, if its optotagging-pulse response has evoked/(baseline + 1 Hz) >= pulse_ratio_max (windows: baseline -10..-2 ms, evoked +1..+9 ms, as for optotagging) or if it spikes within 1-5 ms of pulse onset on >= early_spike_frac_max of the pulses; among the remaining candidates the unit with the largest delta_hz is used."
+    },
+    "_previous_up_unit_id": 951173134
+  },
+
+  "extraction": {
+    "_readme": "Scripts that produce every NAS output the two analysis notebooks read (control.json's paths.* entries). Included for reproducibility -- none of them need to be re-run for the notebooks above to work, since their outputs already exist on the NAS. Each script's own tunable parameters live in the config file(s) copied alongside it (not duplicated here, to avoid drift); this section is a map of what produces what.",
+    "real_data_dir": "extraction/real_data",
+    "model_dir": "extraction/model",
+    "steps": {
+      "0_optotagging": {
+        "script": "extraction/real_data/phase0_optotagging.py",
+        "config": "extraction/real_data/config.json (optotagging section, factor_evoked=3)",
+        "produces": "cre_units_factor3_sess_*.pkl (which SST/PV units are Cre+, per paths.sst_cre_units / pv_cre_units)"
+      },
+      "2_sliding_timescale": {
+        "script": "extraction/real_data/phase2_timescales.py (main 6 sessions) + extraction/real_data/fragmented_phase2.py (fragmented-recording rescue sessions)",
+        "config": "extraction/real_data/config.json (phase2 section: window_s=120, step_s=2, maxlag_s=1.0, min_rate_hz=1.0) / extraction/real_data/config_fragmented.json for the rescue variant",
+        "produces": "phase2_sliding_tau_sess_*.pkl + phase2_sliding_sst_sess_*.pkl, in paths.phase2_main / paths.phase2_fragmented -- this is the eq_pc/tau_pc/sst_pc source for every delta_pop_tau computation in opto_e_response_analysis_final.ipynb",
+        "_note": "no Phase 1 step here -- upstream phase2_timescales.py can optionally attach a per-SST-unit direction label from a phase1_sstdir_sess_*.pkl if one exists, but sst_pc in opto_e_response_analysis_final.ipynb selects that column out, so it's unused downstream and Phase 1 is omitted from this folder (fragmented_phase2.py never computed it either)."
+      },
+      "layer_metadata": {
+        "script": "extraction/real_data/compute_channel_layers.py",
+        "produces": "channels_with_layer.pkl, used with units.csv for the layer-matched analysis"
+      },
+      "causal_opto_response": {
+        "script": "extraction/real_data/opto_response/{sst,pv}/opto_e_response.py",
+        "config": "extraction/real_data/opto_response/{sst,pv}/config.json",
+        "produces": "opto_e_response_sess_*.pkl in paths.opto_sst_results / paths.opto_pv_results -- the before/during rate + p_wilcoxon that every sig_up/sig_down/not_sig label in this whole project comes from"
+      },
+      "flash_control": {
+        "script": "extraction/real_data/opto_response/flash/fetch_flash_response.py",
+        "produces": "flash_e_response_sess_*.pkl in paths.flash_sst_results / paths.flash_pv_results (negative control, pure-visual stimulus)"
+      },
+      "pupil": {
+        "script": "extraction/real_data/fetch_pupil.py (fetch_pupil_refined.py is a refinement variant whose output the notebooks do not read)",
+        "produces": "pupil_by_window_sess_*.pkl in paths.pupil_by_window"
+      },
+      "2_sliding_timescale_pv": {
+        "script": "extraction/real_data/phase2_timescales.py --config config_pv.json (main, 3/8 sessions have a long-enough single spontaneous block) + extraction/real_data/fragmented_phase2.py --config config_fragmented.json --cre_units_dir results_control (fragmented rescue, the other 5/8) -- both scripts reused unchanged from the SST pipeline, genotype-agnostic",
+        "produces": "phase2_sliding_tau_sess_*.pkl + phase2_sliding_sst_sess_*.pkl (column names say 'sst' but hold PV-tagged-unit data for this cohort) in paths.phase2_pv_main / paths.phase2_pv_fragmented -- the PV-cohort analogue of pop_tau_all/sst_pop_rate, used only for the frac_up(PV)-vs-delta_pop_tau check at the end of the notebook."
+      },
+      "raw_speed_pupil": {
+        "script": "extraction/real_data/fetch_running_speed_raw.py + fetch_pupil_raw.py",
+        "produces": "raw_running_speed_sess_*.pkl (session.running_speed, unwindowed: session_id, start_time, end_time, velocity) / raw_pupil_sess_*.pkl (unwindowed eye-tracking samples: session_id, time, pupil) in paths.raw_running_speed / paths.raw_pupil -- used for the raw-time-resolution trace plots and the time-weighted frac_moving computation (as opposed to the 120s-window-averaged mean_speed baked into phase2's tau_pc output)."
+      },
+      "raw_speed_pv": {
+        "script": "extraction/real_data/fetch_running_speed_raw.py, reused unchanged, run for the 8 PV sessions instead of the 12 SST ones",
+        "produces": "raw_running_speed_sess_*.pkl in paths.raw_running_speed_pv -- the PV-cohort analogue of paths.raw_running_speed, used only for the PV >=98% raw-frac_moving exclusion plot at the end of the notebook."
+      },
+      "example_raster": {
+        "script": "extraction/real_data/fetch_example_units_raster.py",
+        "produces": "paths.example_raster_pkl -- raw spike times for the 3 example_units, used only by the methods-illustration figure"
+      },
+      "model_rate_windows": {
+        "script": "extraction/model/extract_model_frac_up.jl (fig5 mixed) + extract_model_frac_up_fig3_4.jl (fig3_4 InhNet/DisNet)",
+        "produces": "rate_windows_*.csv in paths.fig5_model_frac_up / paths.fig3_4_model_frac_up -- the per-E-neuron windowed rates frac_up is computed from"
+      },
+      "model_autocorrelations": {
+        "script": "extraction/model/extract_model_autocorrelations_fig5.jl (fig5 mixed) + extract_model_autocorrelations_fig3_4.jl (fig3_4 InhNet/DisNet)",
+        "produces": "autocorrelations_{mixed_rs_<pct>_0, mixed_rv_<pct>, inhnet_rs, inhnet_rv, disnet_rs, disnet_rv}.h5 in paths.fig5_autocorrelations / paths.fig3_4_autocorrelations -- the whole-run OFF/ON autocorrelation + rate that Delta_Tau (both rs- and rv-driven) is fit from"
+      }
+    }
+  },
+
+  "paths": {
+    "allen_cache_dir": "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/optodrive_results_factor3/real_data",
+    "opto_sst_results": "results_opto_e_response",
+    "opto_pv_results": "results_opto_pv_e_response",
+    "sst_cre_units": "results",
+    "pv_cre_units": "results_control",
+    "phase2_main": "results",
+    "phase2_fragmented": "results_fragmented_spont",
+    "phase2_pv_main": "results_control",
+    "phase2_pv_fragmented": "results_control_fragmented_spont",
+    "pupil_by_window": "results_pupil_by_window",
+    "raw_running_speed": "results_raw_running_speed",
+    "raw_running_speed_pv": "results_raw_running_speed_pv",
+    "raw_pupil": "results_raw_pupil",
+    "pv_pupil_by_window": "results_control_pupil_by_window",
+    "flash_sst_results": "results_flash_e_response",
+    "flash_pv_results": "results_flash_pv_e_response",
+    "units_csv": "units.csv",
+    "example_raster_pkl": "example_opto_raster_sess_839068429.pkl",
+    "channels_with_layer_pkl": "channels_with_layer.pkl",
+    "fig5_model_frac_up": "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/optodrive_results/model/Fig5_results_model_frac_up_control",
+    "fig3_4_model_frac_up": "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/optodrive_results/model/Fig2_results_model_frac_up_control",
+    "fig5_autocorrelations": "/Volumes/c1n/labmembers/fabioveneto/metastability_project_overall/Fig5/results",
+    "fig3_4_autocorrelations": "/Volumes/c1n/labmembers/fabioveneto/metastability_project_overall/Fig2/results",
+    "_readme": "allen_cache_dir now points at allen_np_cache/optodrive_results_factor3/real_data/ -- the factor_evoked=3 re-run of the real-data extraction pipeline (window_s=120), produced by the scripts under extraction/real_data. An earlier factor_evoked=2 from-scratch run lives at allen_np_cache/optodrive_results/real_data/ and was validated to reach the same conclusions as the original factor=3 numbers; this factor=3 re-run restores that original factor value as the one actually used. fig5_model_frac_up/fig3_4_model_frac_up (model side) are unrelated to real-data factor_evoked and still point at allen_np_cache/optodrive_results/model/. fig5_autocorrelations/fig3_4_autocorrelations still point at the original Fig5/Fig2 results/ tree, since the model timescale (Delta_Tau) extraction was intentionally not re-run -- see extraction.steps.model_autocorrelations."
+  }
+}

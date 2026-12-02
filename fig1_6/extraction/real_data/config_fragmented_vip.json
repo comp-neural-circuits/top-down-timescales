@@ -1,0 +1,27 @@
+{
+    "paths": {
+        "manifest": "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/manifest.json",
+        "cre_units_dir": "/Volumes/c1n/labmembers/fabioveneto/allen_np_cache/optodrive_results_factor3_vip/real_data/results"
+    },
+
+    "session_selection": {
+        "genotype_prefix": "Vip",
+        "required_structures": ["VISp"]
+    },
+
+    "shared": {
+        "spont_bin_s": 0.03,
+        "t2p_exc_ms": 0.35
+    },
+
+    "phase2": {
+        "area": "VISp",
+        "window_s": 120.0,
+        "step_s": 2.0,
+        "maxlag_s": 1.0,
+        "min_rate_hz": 1.0,
+        "amp_cutoff": 0.01
+    },
+
+    "min_epoch_s": 120.0
+}

@@ -126,7 +126,7 @@ function active_inactive_time_returnall(spika,T_mod,T_offf,nmaxmembers,npop)
         0
     end
     if current_sequence == 0
-        return size(spik,2), 0, 0
+        return size(spik,2)/10000, 0, 0  #whole window inactive, in seconds like the normal return below
     end
     
     # iterate over the sorted array
@@ -201,7 +201,7 @@ function active_inactive_time_returnall(spika,T_mod,T_offf,nmaxmembers,npop)
     
     #time_below_th = ((T_offf-T_mod)*10) - time_above_th
     #it excludes the boundaries cases
-    time_beloww = zeros(length(sequences))
+    time_beloww = zeros(length(sequences)-1)  #n events -> n-1 gaps (was length n, leaving a spurious trailing 0.0)
     for j=1:length(sequences)-1
         time_beloww[j] = sequences[j+1][1] - sequences[j][end]
     end
@@ -247,6 +247,101 @@ function calculate_entire_sequence(loading_directory::String,param_tuple::Tuple{
         push!(ν, len_sequences_list_complete3)
     end
     return time_above, time_below, ν
+end
+
+function active_inactive_time_per_assembly(spika,T_mod,T_offf,nmaxmembers,npop)
+    # Same event detection as active_inactive_time_returnall (keep the two in sync), but split by assembly:
+    # each event is credited to its dominant assembly (same label as freq_temp there).
+    # active = duration of each event of assembly o; inactive = gap between two consecutive events of the SAME
+    # assembly o (other assemblies may be active in between). Gaps before the first / after the last event are excluded.
+    spik = spika[:,T_mod*10:T_offf*10]
+
+    window = 200 #20ms
+    mean_plot_noisy, arg_max_mean_plot = moving_average_assembly(spik,window,npop)
+    window2 = 100
+    mean_plot = movmean(mean_plot_noisy,window2)
+    threshold_up = 0.001
+
+    time_active = [Float64[] for o in npop]
+    time_inactive = [Float64[] for o in npop]
+
+    up_threshold = findall(mean_plot .> threshold_up)
+    if isempty(up_threshold) #the simulation doesn't have assemblies in it
+        return time_active, time_inactive
+    end
+
+    sequences = []
+    current_sequence = [up_threshold[1]]
+    for i=2:length(up_threshold)
+        if up_threshold[i] == up_threshold[i-1] + 1
+            push!(current_sequence, up_threshold[i])
+        else
+            push!(sequences, current_sequence)
+            current_sequence = [up_threshold[i]]
+        end
+    end
+    push!(sequences, current_sequence)
+
+    #merge events closer than 1000 bins (100ms) with the same assembly, as in active_inactive_time_returnall
+    flag = true
+    sequences_compare = copy(sequences)
+    while flag
+        ind_to_elim = []
+        for i=1:length(sequences)-1
+            if (sequences[i+1][1] - sequences[i][end] < 1000) && (round(Int,mean(arg_max_mean_plot[sequences[i]])) - round(Int,mean(arg_max_mean_plot[sequences[i+1]])) == 0)
+                sequences[i+1] = vcat(sequences[i],sequences[i+1])
+                push!(ind_to_elim,i)
+            end
+        end
+        deleteat!(sequences,ind_to_elim)
+        if sequences == sequences_compare
+            flag = false
+        else
+            sequences_compare = copy(sequences)
+        end
+    end
+
+    labels = [round(Int,mean(arg_max_mean_plot[i[1]:i[end]])) for i in sequences] #index of active assembly
+    for o in npop
+        seq_o = sequences[labels .== o]
+        time_active[o] = [(i[end] - i[1])/10000 for i in seq_o]  #10_000 due to 0.1ms time scale (results in seconds)
+        time_inactive[o] = [(seq_o[j+1][1] - seq_o[j][end])/10000 for j=1:length(seq_o)-1]
+    end
+    return time_active, time_inactive
+end
+
+function calculate_entire_sequence_per_assembly(loading_directory::String,param_tuple::Tuple{String,Int64,Int64},r_strs::Vector{String}; skip=[])
+    # Per-assembly version of calculate_entire_sequence. Not pooled over simulations (assembly o of one
+    # simulation is not assembly o of another network): time_active[condition][sim][assembly], in seconds.
+    # skip: (xx, r_str, name) simulations to leave out; they get an empty entry so that sim index == xx stays aligned.
+    (name, sim_st, sim_en)= param_tuple
+    time_active = []
+    time_inactive = []
+    for r_str in r_strs
+        active_cond = []
+        inactive_cond = []
+        for xx=sim_st:sim_en
+            if (xx, r_str, name) in skip
+                println("skipping simulation $(xx)_$(r_str)$(name)")
+                push!(active_cond, [])
+                push!(inactive_cond, [])
+                continue
+            end
+            param1 = JLD.load(loading_directory * "parameters/parameters" * "_$(xx)_" * r_str * name * ".jld");
+            Ncells = param1["Ncells"]
+            T = param1["T"]
+
+            spikes = raw_to_spikes(loading_directory * "frozen_spikes" * "_$(xx)_" * r_str * name * ".jld",Ncells)
+            spiking_activity = spiketime_to_spikeraster(spikes,Ncells,T);
+
+            active,inactive = active_inactive_time_per_assembly(spiking_activity,param1["T_modulation"],param1["T_off"],param1["Nmaxmembers"],1:param1["Npop"])
+            push!(active_cond, active)
+            push!(inactive_cond, inactive)
+        end
+        push!(time_active, active_cond)
+        push!(time_inactive, inactive_cond)
+    end
+    return time_active, time_inactive
 end
 
 
