@@ -10,8 +10,8 @@ Two network variants run through the whole paper:
 
 | Variant | SST→E synapses | Filename suffix |
 |---|---|---|
-| **DisNet** | plastic (Hebbian STDP) | `_disnet_` |
-| **InhNet** | static | `_inhnet_` |
+| **DirNet** | plastic (Hebbian STDP) | `_disnet_` |
+| **IndNet** | static | `_inhnet_` |
 
 fig5 generalizes this binary switch into a continuous mixture: `percentage_dis_inh`
 sets the fraction of SST cells whose SST→E synapses are plastic (suffix `_mixed_`).
